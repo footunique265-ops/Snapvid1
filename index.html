@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SnapVid - Ultimate Video Downloader</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0e27;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        :root {
+            --primary: #00d4ff;
+            --secondary: #d946ef;
+            --accent: #7c3aed;
+            --dark: #0a0e27;
+            --card: rgba(30, 41, 59, 0.5);
+        }
+
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1538 25%, #2d1b4e 50%, #1a1f4d 75%, #0a0e27 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            z-index: -2;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 40px;
+            animation: slideDown 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        nav {
+            display: flex;
+            gap: 25px;
+        }
+
+        nav a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-small {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 2px solid var(--primary);
+            background: transparent;
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .btn-small:hover {
+            background: var(--primary);
+            color: #000;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.4);
+        }
+
+        .hero {
+            text-align: center;
+            margin: 80px 0;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        h1 {
+            font-size: 72px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            line-height: 1.1;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 25%, var(--secondary) 75%, var(--primary) 100%);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientText 8s ease infinite;
+        }
+
+        @keyframes gradientText {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .subtitle {
+            font-size: 20px;
+            color: #cbd5e1;
+            margin-bottom: 30px;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .search-container {
+            max-width: 700px;
+            margin: 0 auto 60px;
+            background: var(--card);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 16px;
+            padding: 25px 30px;
+            backdrop-filter: blur(20px);
+            animation: slideInUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s both;
+            transition: all 0.4s ease;
+        }
+
+        .search-container:hover {
+            border-color: rgba(0, 212, 255, 0.8);
+            box-shadow: 0 20px 60px rgba(0, 212, 255, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .search-box {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+        }
+
+        input[type="text"] {
+            padding: 16px 20px;
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.8);
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(0, 212, 255, 0.15);
+            transform: scale(1.02);
+        }
+
+        .btn-main {
+            padding: 16px 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-main:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 50px rgba(0, 212, 255, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .counter {
+            padding: 25px;
+            background: rgba(0, 212, 255, 0.1);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 12px;
+            text-align: center;
+            margin: 30px 0;
+            animation: slideInUp 0.8s ease-out 0.4s both;
+        }
+
+        .counter-label {
+            font-size: 12px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .counter-value {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .section-title {
+            font-size: 48px;
+            font-weight: 900;
+            text-align: center;
+            margin: 120px 0 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            padding: 30px;
+            background: var(--card);
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            border-radius: 16px;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        .card:hover {
+            border-color: var(--primary);
+            background: rgba(30, 41, 59, 0.9);
+            transform: translateY(-15px) scale(1.05);
+            box-shadow: 0 30px 60px rgba(0, 212, 255, 0.3);
+        }
+
+        .card-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #e2e8f0;
+        }
+
+        .card-desc {
+            font-size: 14px;
+            color: #cbd5e1;
+            line-height: 1.6;
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotateZ(-180deg);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1) rotateZ(0);
+            }
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== TESTIMONIALS ===== */
+        .testimonials {
+            margin: 120px 0;
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .testimonial {
+            padding: 30px;
+            background: var(--card);
+            border: 2px solid rgba(217, 70, 239, 0.3);
+            border-radius: 16px;
+            transition: all 0.4s ease;
+            animation: slideInUp 0.6s ease-out both;
+        }
+
+        .testimonial:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .testimonial:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .testimonial:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .testimonial:hover {
+            border-color: var(--primary);
+            transform: translateY(-15px) scale(1.05);
+            box-shadow: 0 30px 60px rgba(0, 212, 255, 0.3);
+        }
+
+        .rating {
+            color: #fbbf24;
+            margin-bottom: 12px;
+            animation: starSpin 2s ease-in-out infinite;
+        }
+
+        @keyframes starSpin {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.2);
+            }
+        }
+
+        .review-text {
+            color: #cbd5e1;
+            margin-bottom: 16px;
+            font-style: italic;
+        }
+
+        .author-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+            animation: rotateSlow 4s linear infinite;
+        }
+
+        @keyframes rotateSlow {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .author-name {
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        .author-title {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* ===== FAQ ===== */
+        .faq {
+            margin: 120px 0;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .faq-item {
+            margin-bottom: 20px;
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+            overflow: hidden;
+            animation: slideInUp 0.6s ease-out both;
+        }
+
+        .faq-item:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .faq-item:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .faq-item:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .faq-item:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        .faq-item:nth-child(5) {
+            animation-delay: 0.5s;
+        }
+
+        .faq-item:nth-child(6) {
+            animation-delay: 0.6s;
+        }
+
+        .faq-item:hover {
+            border-color: var(--primary);
+            transform: translateX(10px);
+        }
+
+        .faq-question {
+            padding: 20px;
+            background: rgba(30, 41, 59, 0.5);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            color: #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .faq-question:hover {
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        .faq-toggle {
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .faq-item.active .faq-toggle {
+            transform: rotate(180deg) scale(1.3);
+        }
+
+        .faq-answer {
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            background: rgba(124, 58, 237, 0.05);
+            border-top: 1px solid rgba(0, 212, 255, 0.2);
+        }
+
+        .faq-item.active .faq-answer {
+            padding: 20px;
+            max-height: 500px;
+        }
+
+        .faq-answer p {
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        /* ===== CASE STUDIES ===== */
+        .case-studies {
+            margin: 120px 0;
+        }
+
+        .case-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .case-card {
+            padding: 35px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(217, 70, 239, 0.1));
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 16px;
+            transition: all 0.4s ease;
+            animation: slideInUp 0.6s ease-out both;
+        }
+
+        .case-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .case-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .case-card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .case-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-15px) scale(1.05);
+            box-shadow: 0 30px 60px rgba(0, 212, 255, 0.3);
+        }
+
+        .case-company {
+            font-size: 14px;
+            color: var(--primary);
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .case-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #e2e8f0;
+        }
+
+        .case-result {
+            background: rgba(0, 212, 255, 0.1);
+            border-left: 4px solid var(--primary);
+            padding: 12px 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+
+        .case-metric {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* ===== AFFILIATE ===== */
+        .affiliate {
+            margin: 120px 0;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(217, 70, 239, 0.1));
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 20px;
+            padding: 60px;
+            animation: slideInUp 0.8s ease-out 0.4s both;
+        }
+
+        .affiliate-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .affiliate-text h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #e2e8f0;
+        }
+
+        .affiliate-text p {
+            font-size: 15px;
+            color: #cbd5e1;
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+
+        .affiliate-benefits {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .affiliate-benefits li {
+            padding: 12px 0;
+            color: #cbd5e1;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .affiliate-benefits li::before {
+            content: '✓';
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .affiliate-button {
+            padding: 14px 30px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .affiliate-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.4);
+        }
+
+        .affiliate-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-num {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .stat-lbl {
+            font-size: 12px;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        /* ===== BLOG ===== */
+        .blog {
+            margin: 120px 0;
+        }
+
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .blog-card {
+            padding: 0;
+            background: var(--card);
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            animation: slideInUp 0.6s ease-out both;
+        }
+
+        .blog-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .blog-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .blog-card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .blog-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-15px) scale(1.05);
+            box-shadow: 0 30px 60px rgba(0, 212, 255, 0.3);
+        }
+
+        .blog-thumb {
+            height: 180px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(217, 70, 239, 0.2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+
+        .blog-content {
+            padding: 20px;
+        }
+
+        .blog-category {
+            font-size: 11px;
+            color: var(--primary);
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .blog-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #e2e8f0;
+        }
+
+        .blog-excerpt {
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-bottom: 12px;
+        }
+
+        .blog-readtime {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        /* ===== API DOCS ===== */
+        .api {
+            margin: 120px 0;
+            background: var(--card);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 20px;
+            padding: 50px;
+            animation: slideInUp 0.8s ease-out 0.4s both;
+        }
+
+        .api-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: #e2e8f0;
+        }
+
+        .api-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .api-endpoint {
+            padding: 25px;
+            background: rgba(0, 212, 255, 0.05);
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            animation: slideInUp 0.6s ease-out both;
+        }
+
+        .api-endpoint:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .api-endpoint:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .api-endpoint:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .api-endpoint:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        .api-endpoint:hover {
+            border-color: var(--primary);
+            background: rgba(0, 212, 255, 0.1);
+            transform: translateY(-8px);
+        }
+
+        .api-method {
+            display: inline-block;
+            padding: 4px 10px;
+            background: var(--primary);
+            color: #000;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 11px;
+            margin-bottom: 10px;
+        }
+
+        .api-endpoint.post .api-method {
+            background: #10b981;
+        }
+
+        .api-endpoint.delete .api-method {
+            background: #ef4444;
+        }
+
+        .api-path {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-bottom: 10px;
+        }
+
+        .api-desc {
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+
+        /* ===== NEWSLETTER ===== */
+        .newsletter {
+            margin: 120px 0;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(217, 70, 239, 0.1));
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 20px;
+            padding: 60px;
+            text-align: center;
+            animation: slideInUp 0.8s ease-out 0.4s both;
+        }
+
+        .newsletter h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #e2e8f0;
+        }
+
+        .newsletter p {
+            color: #cbd5e1;
+            margin-bottom: 25px;
+        }
+
+        .newsletter-form {
+            max-width: 500px;
+            margin: 0 auto;
+            display: flex;
+            gap: 12px;
+        }
+
+        .newsletter-form input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.8);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .newsletter-form input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(0, 212, 255, 0.15);
+        }
+
+        .newsletter-form button {
+            padding: 14px 30px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .newsletter-form button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.4);
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            border-top: 1px solid rgba(0, 212, 255, 0.2);
+            color: #94a3b8;
+            margin-top: 120px;
+            animation: fadeIn 1s ease-out 0.5s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            h1 {
+                font-size: 48px;
+            }
+
+            nav {
+                display: none;
+            }
+
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .affiliate-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .affiliate-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 36px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-box {
+                grid-template-columns: 1fr;
+            }
+
+            .newsletter-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-gradient"></div>
+
+    <div class="container">
+        <!-- ===== HEADER ===== -->
+        <header>
+            <div class="logo">✨ SnapVid</div>
+            <nav>
+                <a href="#features">Features</a>
+                <a href="#testimonials">Reviews</a>
+                <a href="#blog">Blog</a>
+                <a href="#affiliate">Affiliate</a>
+                <a href="#api">API</a>
+                <a href="#faq">FAQ</a>
+            </nav>
+            <div class="header-buttons">
+                <button class="btn-small">Sign In</button>
+                <button class="btn-small" style="background: var(--primary); color: #000;">Get Pro</button>
+            </div>
+        </header>
+
+        <!-- ===== HERO ===== -->
+        <section class="hero">
+            <h1>Download Any Video Instantly</h1>
+            <p class="subtitle">The fastest, easiest way to save videos from 500+ platforms</p>
+
+            <div class="counter">
+                <div class="counter-label">Live Downloads (Today)</div>
+                <div class="counter-value">1.2M+</div>
+            </div>
+
+            <div class="search-container">
+                <div class="search-box">
+                    <input type="text" id="videoUrl" placeholder="🔗 Paste your video URL here...">
+                    <button class="btn-main" onclick="handleAction()">⬇️ Download</button>
+                </div>
+                <p style="margin-top: 12px; font-size: 12px; color: #94a3b8;">✓ YouTube • TikTok • Instagram • Twitch •
+                    Reddit • and 500+ more</p>
+            </div>
+        </section>
+
+        <!-- ===== FEATURES ===== -->
+        <section id="features">
+            <h2 class="section-title">⚡ Why Choose SnapVid</h2>
+            <div class="grid">
+                <div class="card">
+                    <div class="card-icon">🚀</div>
+                    <div class="card-title">Lightning Speed</div>
+                    <div class="card-desc">Download in seconds, not minutes. Average speed: 50MB/s</div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🎬</div>
+                    <div class="card-title">All Formats</div>
+                    <div class="card-desc">MP4, MP3, WebM, AVI, MOV, and 20+ more formats</div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🔒</div>
+                    <div class="card-title">Military Security</div>
+                    <div class="card-desc">256-bit encryption. Zero data storage. GDPR compliant</div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📱</div>
+                    <div class="card-title">Works Everywhere</div>
+                    <div class="card-desc">Windows, Mac, Linux, iOS, Android, Web & Browser</div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">∞</div>
+                    <div class="card-title">Unlimited Downloads</div>
+                    <div class="card-desc">No quotas, no restrictions, no daily limits</div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">⚙️</div>
+                    <div class="card-title">Advanced Tools</div>
+                    <div class="card-desc">Batch downloads, scheduling, auto-conversion & API</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== TESTIMONIALS ===== -->
+        <section class="testimonials" id="testimonials">
+            <h2 class="section-title">⭐ Loved by Thousands</h2>
+            <div class="testimonials-grid">
+                {% for review in testimonials %}
+                <div class="testimonial">
+                    <div class="rating">
+                        <!-- This loops to print the correct number of stars -->
+                        {% for _ in range(review.rating) %}⭐{% endfor %}
+                    </div>
+                    <p class="review-text">"{{ review.content }}"</p>
+                    <div class="author-section">
+                        <div class="avatar">{{ review.initials }}</div>
+                        <div>
+                            <div class="author-name">{{ review.name }}</div>
+                            <div class="author-title">{{ review.title }}</div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+
+        </section>
+
+        <!-- ===== CASE STUDIES ===== -->
+        <section class="case-studies">
+            <h2 class="section-title">📈 Success Stories</h2>
+            <div class="case-grid">
+                <div class="case-card">
+                    <div class="case-company">TechYoutubers Inc</div>
+                    <div class="case-title">Downloaded 10,000+ Videos</div>
+                    <p style="color: #cbd5e1; font-size: 14px; margin: 12px 0;">Streamlined their entire video archiving
+                        process with batch downloads.</p>
+                    <div class="case-result">
+                        <div class="case-metric">↓ 95% Time Saved</div>
+                    </div>
+                </div>
+                <div class="case-card">
+                    <div class="case-company">Creative Studios LA</div>
+                    <div class="case-title">Improved Workflow Efficiency</div>
+                    <p style="color: #cbd5e1; font-size: 14px; margin: 12px 0;">Integrated SnapVid API into their
+                        post-production pipeline.</p>
+                    <div class="case-result">
+                        <div class="case-metric">↑ 300% Productivity Boost</div>
+                    </div>
+                </div>
+                <div class="case-card">
+                    <div class="case-company">Digital Marketing Agency</div>
+                    <div class="case-title">Scaled Content Production</div>
+                    <p style="color: #cbd5e1; font-size: 14px; margin: 12px 0;">Automated video research and collection
+                        for client campaigns.</p>
+                    <div class="case-result">
+                        <div class="case-metric">↑ 500% Client Satisfaction</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== BLOG ===== -->
+        <section class="blog" id="blog">
+            <h2 class="section-title">📚 Resources & Guides</h2>
+            <div class="blog-grid">
+                {% for post in blog_posts %}
+                <div class="blog-card">
+                    <div class="blog-thumb">{{ post.icon }}</div>
+                    <div class="blog-content">
+                        <div class="blog-category">{{ post.category }}</div>
+                        <div class="blog-title">{{ post.title }}</div>
+                        <p class="blog-excerpt">{{ post.excerpt }}</p>
+                        <div class="blog-readtime">{{ post.read_time }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+
+        </section>
+
+        <!-- ===== API DOCUMENTATION ===== -->
+        <section class="api" id="api">
+            <div class="api-title">💻 API Documentation</div>
+            <div class="api-grid">
+                <div class="api-endpoint">
+                    <div class="api-method">GET</div>
+                    <div class="api-path">/api/video/info</div>
+                    <div class="api-desc">Get video metadata and available formats</div>
+                </div>
+                <div class="api-endpoint post">
+                    <div class="api-method">POST</div>
+                    <div class="api-path">/api/video/download</div>
+                    <div class="api-desc">Start a download with custom options</div>
+                </div>
+                <div class="api-endpoint">
+                    <div class="api-method">GET</div>
+                    <div class="api-path">/api/formats</div>
+                    <div class="api-desc">List all supported formats and codecs</div>
+                </div>
+                <div class="api-endpoint delete">
+                    <div class="api-method">DELETE</div>
+                    <div class="api-path">/api/cache/clear</div>
+                    <div class="api-desc">Clear download cache and temporary files</div>
+                </div>
+            </div>
+            <p style="margin-top: 30px; color: #cbd5e1; text-align: center;">📖 <a href="#"
+                    style="color: var(--primary); text-decoration: none;">View Full API Documentation →</a></p>
+        </section>
+
+        <!-- ===== AFFILIATE PROGRAM ===== -->
+        <section class="affiliate" id="affiliate">
+            <div class="affiliate-content">
+                <div class="affiliate-text">
+                    <h2>💰 Join Our Affiliate Program</h2>
+                    <p>Earn generous commissions by referring users to SnapVid. We pay up to 30% per conversion.</p>
+                    <ul class="affiliate-benefits">
+                        <li>30% lifetime recurring commission</li>
+                        <li>Real-time dashboard & analytics</li>
+                        <li>Marketing materials provided</li>
+                        <li>Dedicated affiliate support</li>
+                        <li>Weekly payouts (minimum $10)</li>
+                        <li>No restrictions on promotion</li>
+                    </ul>
+                    <button class="affiliate-button" onclick="handleAction()">💡 Apply Now</button>
+                </div>
+                <div class="affiliate-stats">
+                    <div class="stat-item">
+                        <div class="stat-num">2000+</div>
+                        <div class="stat-lbl">Active Affiliates</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num">$500K+</div>
+                        <div class="stat-lbl">Monthly Payouts</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num">30%</div>
+                        <div class="stat-lbl">Commission Rate</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== FAQ ===== -->
+        <section class="faq" id="faq">
+            <h2 class="section-title">❓ Frequently Asked</h2>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    Is it legal to download videos from YouTube?
+                    <span class="faq-toggle">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Download only content you have permission to download. Always check the video's terms and the
+                        creator's wishes. Educational and personal use is generally acceptable, but commercial use may
+                        require permission.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    Will my data be stored or shared?
+                    <span class="faq-toggle">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>No. We never store your URLs, download history, or personal data. We don't use cookies for
+                        tracking. Your privacy is our top priority. All downloads are processed securely and immediately
+                        deleted from our servers.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    What formats are supported?
+                    <span class="faq-toggle">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>We support MP4, MP3, WebM, AVI, MOV, FLAC, WAV, M4A, and more. Video quality ranges from 144p to
+                        4K. You can select your preferred format and quality before downloading each video.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    Can I use the API for commercial projects?
+                    <span class="faq-toggle">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Yes! Our API is available for both personal and commercial use. Contact us for enterprise plans
+                        with higher rate limits, dedicated support, and custom integrations tailored to your needs.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    How much does the Pro plan cost?
+                    <span class="faq-toggle">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Pro is just $4.99/month and includes unlimited downloads, 4K quality, all formats, priority
+                        support, and no ads. We also offer annual plans with discounts. Start with our free plan - no
+                        credit card required!</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    Do you provide technical support?
+                    <span class="faq-toggle">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Absolutely! Free users get community support via our forums. Pro users get priority email support
+                        within 24 hours. Enterprise customers get dedicated support with phone and live chat access.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== NEWSLETTER ===== -->
+        <section class="newsletter">
+            <h2>Stay Updated</h2>
+            <p>Get tips, tricks & exclusive features delivered to your inbox</p>
+            <form action="/subscribe" method="POST" class="newsletter-form">
+                <input type="email" name="email" placeholder="Enter your email address" required>
+                <button type="submit" class="btn">Subscribe</button>
+            </form>
+        </section>
+
+        <!-- ===== FOOTER ===== -->
+        <footer>
+            <p>© 2024 SnapVid. Download videos. Respect creators. Save content.</p>
+        </footer>
+    </div>
+
+    <script>
+        async function handleAction() {
+            const url = document.getElementById('videoUrl').value;
+            if (!url) return alert("Please paste a URL first!");
+
+            const btn = document.querySelector('.btn-main');
+            btn.innerText = "⏳ Fetching...";
+
+            try {
+                // Step 1: Get Video Info
+                const response = await fetch(`/info?url=${encodeURIComponent(url)}`);
+                const data = await response.json();
+
+                if (data.error) throw new Error(data.error);
+
+                // Step 2: Show Resolution Options
+                renderResolutionCard(data);
+            } catch (err) {
+                alert("Error: " + err.message);
+            } finally {
+                btn.innerHTML = "⬇️ Download";
+            }
+        }
+
+        function renderResolutionCard(data) {
+            const existing = document.getElementById('resultCard');
+            if (existing) existing.remove();
+
+            const card = document.createElement('div');
+            card.id = 'resultCard';
+            card.className = 'card';
+            card.style.marginTop = '20px';
+            card.style.textAlign = 'left';
+
+            let formatButtons = data.formats.map(f => `
+                <button class="btn-small" 
+                        style="margin: 5px; width: auto;" 
+                        onclick="triggerDownload('${data.url}', '${f.format_id}')">
+                    ${f.resolution}
+                </button>
+            `).join('');
+
+            card.innerHTML = `
+                <div style="display: flex; gap: 20px; align-items: center;">
+                    <img src="${data.thumbnail}" style="width: 150px; border-radius: 8px;">
+                    <div>
+                        <h3 style="font-size: 16px;">${data.title}</h3>
+                        <p style="color: #94a3b8; font-size: 12px;">Uploader: ${data.uploader}</p>
+                        <div style="margin-top: 10px;">${formatButtons}</div>
+                        
+                        <!-- NEW: Download Status Notification -->
+                        <div id="download-status" style="display:none; color: var(--primary); margin-top: 15px; font-weight: bold; font-size: 13px;">
+                            ⏳ Your video is being processed. It will start downloading shortly...
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.querySelector('.search-container').appendChild(card);
+        }
+
+        function triggerDownload(url, formatId) {
+            // 1. Show the "Processing" message
+            const statusDiv = document.getElementById('download-status');
+            if (statusDiv) {
+                statusDiv.style.display = 'block';
+            }
+
+            // 2. Start the download
+            window.location.href = `/download?url=${encodeURIComponent(url)}&format_id=${formatId}`;
+
+            // 3. Hide the message after 15 seconds (enough time for download to hand off to browser)
+            setTimeout(() => {
+                if (statusDiv) statusDiv.style.display = 'none';
+            }, 15000);
+        }
+
+        // Keep your existing FAQ toggle
+        function toggleFaq(element) {
+            element.parentElement.classList.toggle('active');
+        }
+    </script>
+
+</body>
+
+</html>
